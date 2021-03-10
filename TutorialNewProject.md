@@ -161,7 +161,7 @@ Then, we write a function in this class that reads the current clipboard (which 
 
 So, how does this code work? We create an `IPEReader` that is to read from clipboard. Note that all readers implement the `AutoCloseable` interface native to Java and thus try-catch structure ensures that the reader is closed at the end. We parse the information in the clipboard to a list of items: `ReadItem` has a reference to the geometric shape, as well as other information such as colors and line thicknesses. We're going to be ignoring this other information here.
 
-We then go through the items looking for polygons. Note geometries all derive from `BaseGeometry` -- we don't know whether we're actually reading polygons or other things. But we can ask for its type using `getGeometryType()`. We can also simple use the Java `instanceof Polygon`, the underlying `enum` makes code that needs to handle various geometries a bit nicer to read, as you can use a `switch` statement. If it is indeed a polygon, we add it to our newly created list.
+We then go through the items looking for polygons. Note geometries all derive from `BaseGeometry` -- we don't know whether we're actually reading polygons or other things. But we can ask for its type using `getGeometryType()`. We can also simply use the Java `instanceof Polygon`. However, the underlying `enum` makes code that needs to handle various geometries a bit nicer to read, as you can use a `switch` statement. In any case, if it is indeed a polygon, we add it to our newly created list.
 
 Finally, we notify the draw panel that something changed and it should repaint (and use the fancy rendering code we just wrote!).
 
