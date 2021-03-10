@@ -186,7 +186,7 @@ Finally, we draw all the polygons in the list.
 
 You can now run the program. If you hit "v" (you may need to click the draw panel once, to give it focus), after having copied some polygons that you drew in IPE, you should see them on screen.
 
-... somewhere, hopefullu. We called `zoomToFit()` -- that suggests that it should update the view to nicely fit the data, shouldn't it? That would be kind of helpful, otherwise we could have just called `repaint()` instead. It should, but we haven't told the drawpanel just yet how it should determine the bounding box.So, we modify the function `getBoundingRectangle()` in `DrawPanel`. We use the following code to construct the bounding box of the polygons in memory:
+... somewhere, hopefully. We called `zoomToFit()` -- that suggests that it should update the view to nicely fit the data, shouldn't it? That would be kind of helpful, otherwise we could have just called `repaint()` instead. It should, but we haven't told the drawpanel just yet how it should determine the bounding box.So, we modify the function `getBoundingRectangle()` in `DrawPanel`. We use the following code to construct the bounding box of the polygons in memory:
 
 ```
     @Override
