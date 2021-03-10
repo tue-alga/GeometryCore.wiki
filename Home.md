@@ -16,4 +16,6 @@ Beyond this core functionality, the library offers some basic implementations of
 
 # Tutorials
 
-Tutorial 1: Starting a new GeometryCore project: setting up and basics of input & output
+_These tutorials are aimed at rapidly prototyping ideas and may not necessarily reflect best practices in software development or efficient implementations._
+
+[Tutorial 1: Getting started](TutorialNewProject)
