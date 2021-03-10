@@ -151,11 +151,17 @@ Finally, we notify the draw panel that something changed and it should repaint (
 The final step is now to add some functionality to actually invoke the `pasteIPE()` function. We add a hotkey in the draw panel by modifying the `keyPress()` function.
 
 ```
+    @Override
+    protected void keyPress(int keycode, boolean ctrl, boolean shift, boolean alt) {
         switch (keycode) {
             case KeyEvent.VK_V:
                 data.pasteIPE();
                 break;
+            case KeyEvent.VK_C:
+                data.copyIPE();
+                break;
         }
+    }
 ```
 
 The keycodes that this function provides you are simply the default Java keycodes. So, be sure to import `java.awt.event.KeyEvent`. Let's put it in a `switch` such that its easy to add other hotkeys later. All this code needs to do, is invoke `pasteIPE()` to read the clipboard contents and repaint.
