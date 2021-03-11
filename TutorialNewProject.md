@@ -105,13 +105,15 @@ Now, all we need is to create the basic `JFrame` that contains the GUI elements 
 This code creates the central handler which in turn instantiates a draw panel and a sidebar. Then, we create a standard window with the given title, based on the draw panel and sidebar that we just created, and automatically runs the program. 
 _TIP: if you don't want to have a sidebar (yet), you can just set it to `null` instead._
 
-You're now ready to run the program! You should see a somewhat boring screen pop up that has a large white rectangle (the draw panel, even if nothing is really drawn yet) and a gray sidebar (which is otherwise empty). Nothing to exciting yet, but you're now set to start adding functionality!
+You're now ready to run the program! You should see a somewhat boring screen pop up that has a large white rectangle (the draw panel, even if nothing is really drawn yet) and a gray sidebar (which is otherwise empty). Nothing to exciting yet, but you're now set to start adding functionality! The above code can be useful for any new project that you're wanting to start. But if you're here to learn a bit more about the basics of GeometryCore, keep reading!
 
 # Step 2: loading in some polygons
 
+One of the main objectives of GeometryCore is to easily load in geometric inputs from IPE. So, let's go ahead and make that a reality and get something on screen.
+
 ### Defining storage
 
-Let's now get something on screen. We want to import some polygons. First, we add to our `Data` class, some storage for polygons. Let's just use a list! We add the following variable definition -- make sure to place this before the initialization of the `DrawPanel` and `SidePanel`! The reason to do is, is because initiating these may eventually rely on the rest of the data being initialized.
+We want to import some polygons. First, we add to our `Data` class, some storage for polygons. Let's just use a list! We add the following variable definition -- make sure to place this before the initialization of the `DrawPanel` and `SidePanel`! The reason to do is, is because initiating these may eventually rely on the rest of the data being initialized.
 
 ``` 
     // geometries to draw
@@ -232,7 +234,147 @@ You can safely pass `null`, but that would create a button that doesn't do anyth
 
 # Step 3: adding interaction
 
-_Under development_
+Let's see how we can now start manipulating polygons. We'll do two things here: adding the option to change the shape of the polygon. Specifically, we'll allow dragging vertices around, or inserting a new vertex somewhere by dragging from an edge. Everything works in world coordinates, but interactions make more sense in view coordinates. So, we'll learn a bit about converting them along the way.
+
+### Dragging vertices
+
+We start by declaring a variable in `DrawPanel` -- I'm storing it here since it is only useful for interactions done in the draw panel and of temporary use only.
+
+```
+    Vector drag = null;
+```
+
+Now, we'll need to implement three methods: what happens when we first press the mousebutton, what happens when the mouse moves while dragging, and finally on releasing the mousebutton, we clear the state. We override the three methods below with the following implementation. Note: `mousePress` is already overridden since it's abstract. The idea being that you'll usually want a draw panel where you may at least be able to click things, but dragging things around is perhaps not as crucial. With IDEs offering functionality to auto-complete missing abstract functions, you get a skeleton of basic interactions.
+
+```
+    @Override
+    protected void mousePress(Vector loc, int button, boolean ctrl, boolean shift, boolean alt) {
+        if (button == MouseEvent.BUTTON1) {
+            double threshold = convertViewToWorld(4);
+            drag = null;
+            searchloop:
+            for (Polygon P : data.polygons) {
+                for (Vector v : P.vertices()) {
+                    if (v.isApproximately(loc, threshold)) {
+                        drag = v;
+                        break searchloop;
+                    }
+                }
+            }
+            repaint();
+        }
+    }
+
+    @Override
+    protected void mouseDrag(Vector loc, Vector prevloc, int button, boolean ctrl, boolean shift, boolean alt) {
+        if (drag != null) {
+            drag.set(loc);
+            repaint();
+        }
+    }
+
+    @Override
+    protected void mouseRelease(Vector loc, int button, boolean ctrl, boolean shift, boolean alt) {
+        if (drag != null) {
+            drag = null;
+            repaint();            
+        }
+    }
+```
+
+Each of these methods is provided with a location in world coordinates, the mouse button pressed (encoded following standard Java, so MouseEvent is the default `java.awt.event.MouseEvent` class (`BUTTON1` is the left mouse button), and any modifiers pressed during the event.
+
+`mousePress` triggers on mouse button down, and we find a vertex that is near the vertex location. We want to find a nearby vertex, say, up to 4 pixels away. However, all our geometry is stored in world coordinates, whereas pixels are in our view. So, we convert the 4 pixels to a distance `threshold` in world coordinates. Then, we search for the first vertex of one of the polygons that is close enough to our clicked location, and we store that vertex in our `drag` variable. _To note, `isApproximately` tests whether the difference in x-coordinates and in y-coordinates does not exceed the given value; it does not actually compute the distance between the checked location._
+
+`mouseDrag` triggers whenever the mouse moves while a button is pressed. So, all we need to do is update the `drag` vertex to a new position. Since we're working with objects, all we need to do is override its coordinates with those provided by `loc`.
+
+`mouseRelease` triggers when the mouse button is released. We clear the temporary variable. 
+
+At the end of each method, we call `repaint()` to make sure we see what we're doing. We can emphasize this a bit, by actually drawing the dragged vertex explicitly. After the current code in `drawScene()` we thus add the following: this draws a red dot with a radius of three pixels for the dragged vertex.
+
+```
+        if (drag != null) {
+            setStroke(Color.red, 1, Dashing.SOLID);
+            setPointStyle(PointStyle.CIRCLE_SOLID, 3);
+            draw(drag);
+        }
+```
+
+You should now be able to click & drag near vertices to modify their location. Give it a try! If you find clicking the vertices a bit fiddly, try increasing the threshold value in `mousePress()`.
+
+### Adding vertices on edges
+
+Let's spice things up a bit. What if we didn't click a vertex, but we did click an edge? Can we subdivide it, and start dragging a new vertex from there? Of course we can! Let's go ahead and do that. We add the following code in `mousePress()`, just before the `repaint()` at the end of the current code:
+
+```
+            if (drag == null) {
+                searchedgeloop:
+                for (Polygon P : data.polygons) {
+                    for (int e = 0; e < P.edgeCount(); e++) {
+                        LineSegment ls = P.edge(e);
+                        if (ls.distanceTo(loc) <= threshold) {
+                            P.addVertex(e+1, loc);
+                            drag = loc;
+                            break searchedgeloop;
+                        }
+                    }
+                }
+            }
+```
+
+If we didn't find a vertex, we go over all polygon edges and test whether it is close to the clicked location -- if so, we add the clicked location to the polygon and set that as the new `drag` vertex. This should already be functioning. Of course, it is a bit annoying to decide whether you're going to be adding a vertex, or inserting a new one (or just missing things completely). So, let's add a bit of code to show what we're about to do. 
+
+First, add a variable that stories the geometry of the preview: we use `BaseGeometry` as we want to be able to show a vertex (`Vector`) or edge (`LineSegment`) depending on what we'd be doing if we now clicked the mouse button. We also add a `mouseMove()` override which triggers whenever the mouse moves without having a button down. We use very similar code to what we have in `mousePress`, but instead, we use our `preview` variable instead.
+
+```
+    BaseGeometry preview = null;
+```
+
+```
+    @Override
+    protected void mouseMove(Vector loc, int button, boolean ctrl, boolean shift, boolean alt) {
+        double threshold = convertViewToWorld(4);
+        preview = null;
+        searchloop:
+        for (Polygon P : data.polygons) {
+            for (Vector v : P.vertices()) {
+                if (v.isApproximately(loc, threshold)) {
+                    preview = v;
+                    break searchloop;
+                }
+            }
+        }
+
+        if (preview == null) {
+            searchedgeloop:
+            for (Polygon P : data.polygons) {
+                for (int e = 0; e < P.edgeCount(); e++) {
+                    LineSegment ls = P.edge(e);
+                    if (ls.distanceTo(loc) <= threshold) {                       
+                        preview = ls;
+                        break searchedgeloop;
+                    }
+                }
+            }
+        }
+
+        repaint();
+    }
+```
+
+Add a line to `mousePress()` to set the `preview` back to `null` and add the following code to `drawScene()`:
+
+```
+        if (preview != null) {
+            setStroke(Color.blue, 1.2, Dashing.SOLID);
+            setPointStyle(PointStyle.CIRCLE_SOLID, 3);
+            draw(preview);
+        }
+```
+
+This renders the preview as a blue circle (for a vertex) or a slightly thicker blue line (for an edge). We're making it slightly thicker here as to avoid visual artifacts with the black edge that's already drawn. That's just easier than trying to avoid that one edge being drawn from that particular polygon.
+
+You can now run the program and see what you're about to do before clicking!
 
 # Step 4: exporting back to IPE
 
