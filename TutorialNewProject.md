@@ -17,6 +17,11 @@ In this tutorial, you will learn...
 * to work with the default interactions of a draw panel
 * to implement simple interactions
 
+### GeometryCore versions
+
+Written using version: 1.0.0.
+Last tested using version: 1.0.0.
+
 ### Overview
 
 * [Step 1: creating a blank GUI](https://github.com/tue-alga/GeometryCore/wiki/TutorialNewProject#step-1-creating-a-blank-gui)
