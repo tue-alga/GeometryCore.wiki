@@ -378,4 +378,273 @@ You can now run the program and see what you're about to do before clicking!
 
 # Step 4: exporting back to IPE
 
-_Under development_
+Now, let's try to get out modified polygons out of the program, and back into IPE.
+
+### Writing to IPE
+
+First, add the following function to our `Data` class.
+
+```
+    void copyIPE() {
+        try (IPEWriter write = IPEWriter.clipboardWriter()) {
+            
+            write.initialize();            
+            draw.render(write);
+            
+        } catch (IOException ex) {
+            Logger.getLogger(Data.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+```
+
+This looks far to simple, doesn't it? What we're doing here is leveraging the unified drawing interface that GeometryCore offers. It is implemented by `GeometryPanel` (from which we derived our draw panel), but also by `IPEWriter` which we are creating here. This allows us to simply reuse the `drawScene()` method we have already implemented. It doesn't apply any zooming or panning transformations while doing so, so we get it back in the same coordinates as we used in our initial IPE drawing that we copied from: both are in world coordinates. However, do note that it doesn't preserve the color, line thickness, etc., from your original IPE drawing as we lost these in parsing the input: though the information is available in `ReadItem`, it is beyond this tutorial to really use that.
+
+### Hooking it up
+
+Of course, we do need to make sure you can actually call this code. So we add a hotkey in `DrawPanel`, modifying the switch in `keyPress()` with this extra case:
+
+```
+            case KeyEvent.VK_C:
+                data.copyIPE();
+                break;
+```
+
+And we add another button in our `SidePanel`, by appending the following line in `addMyTab()`:
+
+```
+        tab.addButton("Copy IPE [c]", (e) -> data.copyIPE());
+```
+
+And that's it: you now wrote your own polygon editor (just in case you want to have a slightly different way of interacting with polygons than IPE offers...). But hopefully you got the main ideas of how you can get started with GeometryCore! For completeness, below is the full code.
+
+# Full code
+
+### Data.java
+```
+package tutorials.gettingstarted;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import nl.tue.geometrycore.geometry.GeometryType;
+import nl.tue.geometrycore.geometry.linear.Polygon;
+import nl.tue.geometrycore.gui.GUIUtil;
+import nl.tue.geometrycore.io.ReadItem;
+import nl.tue.geometrycore.io.ipe.IPEReader;
+import nl.tue.geometrycore.io.ipe.IPEWriter;
+ class Data {
+    
+    public static void main(String[] args) {
+        Data data = new Data();
+        GUIUtil.makeMainFrame("Tutorial: Getting Started", data.draw, data.side);
+    }
+    
+    // geometries to draw
+    List<Polygon> polygons = new ArrayList();
+
+    // keep these last
+    DrawPanel draw = new DrawPanel(this);
+    SidePanel side = new SidePanel(this);
+    
+    void pasteIPE() {
+        try (IPEReader read = IPEReader.clipboardReader()) {
+            List<ReadItem> items = read.read();
+            for (ReadItem i : items) {
+                if (i.getGeometry().getGeometryType() == GeometryType.POLYGON) {
+                    polygons.add((Polygon) i.toGeometry());
+                }
+            }
+            draw.zoomToFit();
+        } catch (IOException ex) {
+            Logger.getLogger(Data.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    void copyIPE() {
+        try (IPEWriter write = IPEWriter.clipboardWriter()) {
+            
+            write.initialize();            
+            draw.render(write);
+            
+        } catch (IOException ex) {
+            Logger.getLogger(Data.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+}
+```
+
+### DrawPanel.java
+```
+package tutorials.gettingstarted;
+
+import java.awt.Color;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
+import nl.tue.geometrycore.geometry.BaseGeometry;
+import nl.tue.geometrycore.geometry.Vector;
+import nl.tue.geometrycore.geometry.linear.LineSegment;
+import nl.tue.geometrycore.geometry.linear.Polygon;
+import nl.tue.geometrycore.geometry.linear.Rectangle;
+import nl.tue.geometrycore.geometryrendering.GeometryPanel;
+import nl.tue.geometrycore.geometryrendering.glyphs.PointStyle;
+import nl.tue.geometrycore.geometryrendering.styling.Dashing;
+import nl.tue.geometrycore.geometryrendering.styling.Hashures;
+import nl.tue.geometrycore.geometryrendering.styling.SizeMode;
+
+public class DrawPanel extends GeometryPanel {
+
+    private final Data data;
+    Vector drag = null;
+    BaseGeometry preview = null;
+
+    public DrawPanel(Data data) {
+        this.data = data;
+    }
+
+    @Override
+    protected void drawScene() {
+        setSizeMode(SizeMode.VIEW);
+        setStroke(Color.black, 1, Dashing.SOLID);
+        setFill(null, Hashures.SOLID);
+        draw(data.polygons);
+
+        if (drag != null) {
+            setStroke(Color.red, 1, Dashing.SOLID);
+            setPointStyle(PointStyle.CIRCLE_SOLID, 3);
+            draw(drag);
+        }
+
+        if (preview != null) {
+            setStroke(Color.blue, 1.2, Dashing.SOLID);
+            setPointStyle(PointStyle.CIRCLE_SOLID, 3);
+            draw(preview);
+        }
+    }
+
+    @Override
+    public Rectangle getBoundingRectangle() {
+        return Rectangle.byBoundingBox(data.polygons);
+    }
+
+    @Override
+    protected void mousePress(Vector loc, int button, boolean ctrl, boolean shift, boolean alt) {
+        if (button == MouseEvent.BUTTON1) {
+            double threshold = convertViewToWorld(4);
+            drag = null;
+            preview = null;
+            searchloop:
+            for (Polygon P : data.polygons) {
+                for (Vector v : P.vertices()) {
+                    if (v.isApproximately(loc, threshold)) {
+                        drag = v;
+                        break searchloop;
+                    }
+                }
+            }
+
+            if (drag == null) {
+                searchedgeloop:
+                for (Polygon P : data.polygons) {
+                    for (int e = 0; e < P.edgeCount(); e++) {
+                        LineSegment ls = P.edge(e);
+                        if (ls.distanceTo(loc) <= threshold) {
+                            P.addVertex(e + 1, loc);
+                            drag = loc;
+                            break searchedgeloop;
+                        }
+                    }
+                }
+            }
+
+            repaint();
+        }
+    }
+
+    @Override
+    protected void mouseDrag(Vector loc, Vector prevloc, int button, boolean ctrl, boolean shift, boolean alt) {
+        if (drag != null) {
+            drag.set(loc);
+            repaint();
+        }
+    }
+
+    @Override
+    protected void mouseRelease(Vector loc, int button, boolean ctrl, boolean shift, boolean alt) {
+        if (drag != null) {
+            drag = null;
+            repaint();
+        }
+    }
+
+    @Override
+    protected void mouseMove(Vector loc, int button, boolean ctrl, boolean shift, boolean alt) {
+        double threshold = convertViewToWorld(4);
+        preview = null;
+        searchloop:
+        for (Polygon P : data.polygons) {
+            for (Vector v : P.vertices()) {
+                if (v.isApproximately(loc, threshold)) {
+                    preview = v;
+                    break searchloop;
+                }
+            }
+        }
+
+        if (preview == null) {
+            searchedgeloop:
+            for (Polygon P : data.polygons) {
+                for (int e = 0; e < P.edgeCount(); e++) {
+                    LineSegment ls = P.edge(e);
+                    if (ls.distanceTo(loc) <= threshold) {                       
+                        preview = ls;
+                        break searchedgeloop;
+                    }
+                }
+            }
+        }
+
+        repaint();
+    }
+
+    @Override
+    protected void keyPress(int keycode, boolean ctrl, boolean shift, boolean alt) {
+        switch (keycode) {
+            case KeyEvent.VK_V:
+                data.pasteIPE();
+                break;
+            case KeyEvent.VK_C:
+                data.copyIPE();
+                break;
+        }
+    }
+
+}
+```
+
+### SidePanel.java
+```
+package tutorials.gettingstarted;
+
+import nl.tue.geometrycore.gui.sidepanel.SideTab;
+import nl.tue.geometrycore.gui.sidepanel.TabbedSidePanel;
+
+public class SidePanel extends TabbedSidePanel {
+
+    private final Data data;
+
+    public SidePanel(Data data) {
+        this.data = data;
+        addMyTab();
+    }
+
+    private void addMyTab() {
+        SideTab tab = addTab("Tab");
+
+        tab.addButton("Paste IPE [v]", (e) -> data.pasteIPE());
+        tab.addButton("Copy IPE [c]", (e) -> data.copyIPE());
+    }
+
+}
+```
