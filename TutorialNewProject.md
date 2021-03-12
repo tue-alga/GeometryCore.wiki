@@ -1,4 +1,4 @@
-# Tutorial 1: Getting started
+# Tutorial: Getting started
 
 We're going to be creating a small program in which you can paste in polygons from IPE, modify the polygons, and then copy it back to IPE again.
 
