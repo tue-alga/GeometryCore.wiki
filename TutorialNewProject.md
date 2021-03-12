@@ -17,6 +17,15 @@ In this tutorial, you will learn...
 * to work with the default interactions of a draw panel
 * to implement simple interactions
 
+### Overview
+
+* [Step 1: creating a blank GUI](https://github.com/tue-alga/GeometryCore/wiki/TutorialNewProject#step-1-creating-a-blank-gui)
+* [Step 2: loading in some polygons](https://github.com/tue-alga/GeometryCore/wiki/TutorialNewProject#step-2-loading-in-some-polygons)
+* [Step 3: drawing polygons and default interaction](https://github.com/tue-alga/GeometryCore/wiki/TutorialNewProject#step-3-drawing-polygons-and-default-interaction)
+* [Step 4: adding interaction](https://github.com/tue-alga/GeometryCore/wiki/TutorialNewProject#step-4-adding-interaction)
+* [Step 5: exporting back to IPE](https://github.com/tue-alga/GeometryCore/wiki/TutorialNewProject#step-5-exporting-back-to-ipe)
+* [Full code](https://github.com/tue-alga/GeometryCore/wiki/TutorialNewProject#full-code)
+
 # Step 1: creating a blank GUI
 
 ### Defining the basic classes
@@ -232,7 +241,7 @@ For now, we just add a simple button with label "Paste IPE [v]". The lambda expr
 
 You can safely pass `null`, but that would create a button that doesn't do anything. Seems somewhat pointless. The function also returns the `JButton` object in case you want to do more custom things -- but the entire point is that you don't have to worry about specific handlers, layout, etc. Fully exploring the functionality here is beyond the tutorial, but in the next steps we'll see at least some other functionality as well as we add some more interaction.
 
-# Step 3: adding interaction
+# Step 4: adding interaction
 
 Let's see how we can now start manipulating polygons. We'll do two things here: adding the option to change the shape of the polygon. Specifically, we'll allow dragging vertices around, or inserting a new vertex somewhere by dragging from an edge. Everything works in world coordinates, but interactions make more sense in view coordinates. So, we'll learn a bit about converting them along the way.
 
@@ -376,7 +385,7 @@ This renders the preview as a blue circle (for a vertex) or a slightly thicker b
 
 You can now run the program and see what you're about to do before clicking!
 
-# Step 4: exporting back to IPE
+# Step 5: exporting back to IPE
 
 Now, let's try to get out modified polygons out of the program, and back into IPE.
 
