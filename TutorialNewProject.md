@@ -26,7 +26,7 @@ We need to do three things: create a class deriving from `GeometryPanel` and a c
 Let's call our draw panel `DrawPanel` (how original), the sidebar `SidePanel` (just to mix things up a bit) and our central storage / handler `Data`. Below are the three classes with void implementations for the necessary abstract functions in the base classes, and we construct the GUI classes within the `Data` class and passing them on to the GUI classes. This gives us the following basic classes.
 
 ```
-package gc.tutorials.gettingstarted;
+package tutorials.gettingstarted;
 
 import nl.tue.geometrycore.geometry.Vector;
 import nl.tue.geometrycore.geometry.linear.Rectangle;
@@ -63,7 +63,7 @@ public class DrawPanel extends GeometryPanel {
 ```
 
 ```
-package gc.tutorials.gettingstarted;
+package tutorials.gettingstarted;
 
 import nl.tue.geometrycore.gui.sidepanel.SideTab;
 import nl.tue.geometrycore.gui.sidepanel.TabbedSidePanel;
