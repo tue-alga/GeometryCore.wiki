@@ -36,6 +36,6 @@ _Tutorial: Creating an advanced side panel (under development)_
 
 _Tutorial: Standard algorithms and data structures (under development)_
 
-_Tutorial: Working with a graph as an edge list (under development)_
+[Tutorial: Using graphs represented as adjacency lists](TutorialSimpleGraph)
 
-_Tutorial: Working with a graph as a DCEL (under development)_
+_Tutorial: Working with a graph as a DCEL (under development -- but principles are similar to adjacency lists)_
