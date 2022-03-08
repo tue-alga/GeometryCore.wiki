@@ -448,7 +448,8 @@ import nl.tue.geometrycore.gui.GUIUtil;
 import nl.tue.geometrycore.io.ReadItem;
 import nl.tue.geometrycore.io.ipe.IPEReader;
 import nl.tue.geometrycore.io.ipe.IPEWriter;
- class Data {
+  
+public class Data {
     
     public static void main(String[] args) {
         Data data = new Data();
