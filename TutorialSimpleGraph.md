@@ -41,7 +41,7 @@ Tip: every vertex and edge has a "graph index", which is effectively its index i
 
 # Step 1: defining the graph classes
 
-The main idea in how graphs have been set up, is that we typically want to augment them using some data for algorithms. To do so, GeometryCore uses generics, to avoid a need for "getData()" functions, casting and alike. The price to pay is that we usually have to define some boiler-plate code to get started with graphs. As of version 1.2.0
+The main idea in how graphs have been set up, is that we typically want to augment them using some data for algorithms. To do so, GeometryCore uses generics, to avoid a need for "getData()" functions, casting and alike. The price to pay is that we usually have to define some boiler-plate code to get started with graphs. 
 
 Specifically, we need to create three classes: a `Graph` class that extends from `SimpleGraph`, a `Vertex` class that extends from `SimpleVertex`, and an `Edge` class that extends from `SimpleEdge`. Each of these "Simple" classes takes three generic parameters, in order:  the geometry class of the edges, the vertex class, and the edge class. 
 
