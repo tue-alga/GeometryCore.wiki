@@ -23,11 +23,10 @@ Last tested using version: 1.1.0.
 
 ### Overview
 
-* [About simple graphs](https://github.com/tue-alga/GeometryCore/wiki/TutorialSimpleGraph#about-simple-raphs)
+* [About simple graphs](https://github.com/tue-alga/GeometryCore/wiki/TutorialSimpleGraph#about-simple-graphs)
 * [Step 1: defining the graph classes](https://github.com/tue-alga/GeometryCore/wiki/TutorialSimpleGraph#step-1-defining-the-graph-classes)
 * [Step 2: constructing a graph](https://github.com/tue-alga/GeometryCore/wiki/TutorialSimpleGraph#step-2-constructing-a-graph)
 * [Step 3: rendering the result](https://github.com/tue-alga/GeometryCore/wiki/TutorialSimpleGraph#step-3-rendering-the-result)
-* [About simple graphs](https://github.com/tue-alga/GeometryCore/wiki/TutorialSimpleGraph#about-simple-raphs)
 * [Full code](https://github.com/tue-alga/GeometryCore/wiki/TutorialSimpleGraph#full-code)
 
 # About simple graphs
