@@ -191,7 +191,7 @@ We now need to tell our draw panel to actually draw the polygons in memory. So, 
 ```
     @Override
     protected void drawScene() {
-        setSizeMode(SideMode.VIEW);
+        setSizeMode(SizeMode.VIEW);
         setStroke(Color.black, 1, Dashing.SOLID);
         setFill(null, Hashures.SOLID);
         draw(data.polygons);
